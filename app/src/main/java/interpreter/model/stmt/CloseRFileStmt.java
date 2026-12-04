@@ -1,31 +1,36 @@
 package interpreter.model.stmt;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
-import interpreter.model.type.StringType;
-import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
+
 import java.io.BufferedReader;
+import java.io.IOException;
 
 public record CloseRFileStmt(IExp exp) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
-        IValue val = exp.eval(state.getSymTable());
-        if (!(val.getType() instanceof StringType)) throw new StatementException("Expresia nu evaluează la un string!");
-
-        StringValue fileName = (StringValue) val;
-        if (!state.getFileTable().isDefined(fileName)) throw new StatementException("Fișierul nu este deschis în FileTable!");
-
+        if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName)) {
+            throw new StatementException("closeRFile: " + exp + " is not a string");
+        }
+        var fileTable = state.getFileTable();
+        if (!fileTable.isDefined(fileName)) {
+            throw new StatementException("closeRFile: " + fileName + " is not open");
+        }
+        BufferedReader reader = fileTable.lookup(fileName);
         try {
-            BufferedReader br = state.getFileTable().lookup(fileName);
-            br.close();
-            state.getFileTable().remove(fileName);
-        } catch (Exception e) {
-            throw new StatementException("Eroare la închiderea fișierului!");
+            reader.close();
+            fileTable.remove(fileName);
+        } catch (IOException e) {
+            throw new StatementException("closeRFile: cannot close " + fileName + ": " + e.getMessage());
         }
         return state;
     }
+
     @Override
-    public String toString() { return "closeRFile(" + exp + ")"; }
+    public String toString() {
+        return "closeRFile(" + exp + ")";
+    }
 }

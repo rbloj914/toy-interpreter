@@ -40,6 +40,11 @@ public class Repository implements IRepository {
             logFile.println("SymTable:\n" + p.getSymTable());
             logFile.println("Out:\n" + p.getOut());
             logFile.println("FileTable:\n" + p.getFileTable());
+            logFile.println("FileTable:\n" + p.getFileTable());
+            logFile.println("Heap:");
+            new java.util.TreeMap<>(p.getHeap().getContent())
+                    .forEach((k, v) -> logFile.println(k + " --> " + v));
+            logFile.println("=====================\n");
         } catch (Exception e) {
             throw new MyException("Eroare la scrierea în fișierul de log: " + e.getMessage());
         }

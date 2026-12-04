@@ -12,7 +12,7 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
     public PrgState execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTbl = state.getSymTable();
         if (symTbl.isDefined(id)) {
-            IValue val = exp.eval(symTbl);
+            IValue val = exp.eval(symTbl, state.getHeap());
             IType typId = symTbl.lookup(id).getType();
             if (val.getType().getClass().equals(typId.getClass())) {
                 symTbl.update(id, val);

@@ -1,7 +1,9 @@
 package interpreter.model.adt;
+
 import interpreter.exceptions.ADTException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class MyDictionary<K, V> implements IDictionary<K, V> {
     private final Map<K, V> map;
@@ -17,7 +19,9 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     @Override
     public V lookup(K key) throws ADTException {
-        if (!isDefined(key)) throw new ADTException("Cheia " + key + " nu este definită!");
+        if (!map.containsKey(key)) {
+            throw new ADTException("Key '" + key + "' is not defined in dictionary!");
+        }
         return map.get(key);
     }
 
@@ -28,18 +32,32 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     @Override
     public void update(K key, V value) throws ADTException {
-        if (!isDefined(key)) throw new ADTException("Cheia " + key + " nu există pentru a fi actualizată!");
+        if (!map.containsKey(key)) {
+            throw new ADTException("Cannot update: key '" + key + "' is not defined!");
+        }
         map.put(key, value);
     }
 
     @Override
-    public String toString() {
-        return map.toString();
+    public void remove(K key) throws ADTException {
+        if (!map.containsKey(key)) {
+            throw new ADTException("Cannot remove: key '" + key + "' is not defined!");
+        }
+        map.remove(key);
     }
 
     @Override
-    public void remove(K key) throws ADTException {
-        if (!isDefined(key)) throw new ADTException("Cheia " + key + " nu este definită!");
-        map.remove(key);
+    public Map<K, V> toMap() {
+        return Map.copyOf(map);
+    }
+
+    @Override
+    public String toString() {
+        if (map.isEmpty()) {
+            return "{}\n";
+        }
+        return map.entrySet().stream()
+                .map(entry -> entry.getKey() + " --> " + entry.getValue())
+                .collect(Collectors.joining("\n")) + "\n";
     }
 }

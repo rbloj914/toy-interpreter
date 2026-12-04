@@ -35,7 +35,7 @@ class ControllerTest {
                 new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(2))),
                         new PrintStmt(new VarExp("v"))));
 
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), ex1);
+        PrgState state = PrgState.of(ex1);
         IRepository repo = new Repository(logPath.toString());
         repo.addPrg(state);
         Controller ctrl = new Controller(repo);
@@ -54,7 +54,7 @@ class ControllerTest {
                 new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(2))),
                         new PrintStmt(new VarExp("v"))));
 
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), prg);
+        PrgState state = PrgState.of(prg);
         IRepository repo = new Repository(logPath.toString());
         repo.addPrg(state);
         Controller ctrl = new Controller(repo);

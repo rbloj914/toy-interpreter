@@ -8,9 +8,14 @@ import interpreter.repository.IRepository;
 
 public class Controller {
     private final IRepository repo;
+    private boolean displayFlag = true;
 
     public Controller(IRepository repo) {
         this.repo = repo;
+    }
+
+    public void setDisplayFlag(boolean displayFlag) {
+        this.displayFlag = displayFlag;
     }
 
     public PrgState oneStep(PrgState state) throws MyException {
@@ -24,13 +29,23 @@ public class Controller {
 
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
-        repo.logPrgStateExec(prg); // Loghează starea inițială[cite: 1]
-        System.out.println("Starea inițială:");
-        System.out.println(prg);
+        repo.logPrgStateExec(prg);
+        if (displayFlag) {
+            System.out.println(prg);
+        }
         while (!prg.getExeStack().isEmpty()) {
             oneStep(prg);
-            repo.logPrgStateExec(prg); // Loghează starea după fiecare instrucțiune[cite: 1]
-            System.out.println(prg);
+            repo.logPrgStateExec(prg);
+            if (displayFlag) {
+                System.out.println(prg);
+            }
+            prg.getHeap().setContent(GarbageCollector.safeGarbageCollector(
+                    GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
+                    prg.getHeap().getContent()));
+            repo.logPrgStateExec(prg);
+            if (displayFlag) {
+                System.out.println(prg);
+            }
         }
     }
 }

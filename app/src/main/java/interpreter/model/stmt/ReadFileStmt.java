@@ -1,37 +1,49 @@
 package interpreter.model.stmt;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.type.IntType;
-import interpreter.model.type.StringType;
-import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
+
 import java.io.BufferedReader;
+import java.io.IOException;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
-        if (!state.getSymTable().isDefined(varName)) throw new StatementException("Variabila " + varName + " nu este definită!");
-        if (!(state.getSymTable().lookup(varName).getType() instanceof IntType)) throw new StatementException("Variabila " + varName + " nu este int!");
+        var symTable = state.getSymTable();
+        if (!symTable.isDefined(varName)) {
+            throw new StatementException("readFile: variable " + varName + " is not declared");
+        }
+        if (!symTable.lookup(varName).getType().equals(new IntType())) {
+            throw new StatementException("readFile: variable " + varName + " is not of type int");
+        }
+        if (!(exp.eval(symTable, state.getHeap()) instanceof StringValue fileName)) {
+            throw new StatementException("readFile: " + exp + " is not a string");
+        }
+        var fileTable = state.getFileTable();
+        if (!fileTable.isDefined(fileName)) {
+            throw new StatementException("readFile: file " + fileName + " is not open");
+        }
 
-        IValue val = exp.eval(state.getSymTable());
-        if (!(val.getType() instanceof StringType)) throw new StatementException("Expresia nu evaluează la un string!");
-
-        StringValue fileName = (StringValue) val;
-        if (!state.getFileTable().isDefined(fileName)) throw new StatementException("Fișierul nu este deschis în FileTable!");
-
+        BufferedReader reader = fileTable.lookup(fileName);
         try {
-            BufferedReader br = state.getFileTable().lookup(fileName);
-            String line = br.readLine();
-            int intVal = (line == null || line.isEmpty()) ? 0 : Integer.parseInt(line);
-            state.getSymTable().update(varName, new IntValue(intVal));
-        } catch (Exception e) {
-            throw new StatementException("Eroare la citirea din fișier: " + e.getMessage());
+            String line = reader.readLine();
+            int val = (line == null) ? 0 : Integer.parseInt(line.strip());
+            symTable.update(varName, new IntValue(val));
+        } catch (IOException e) {
+            throw new StatementException("readFile: I/O error reading " + fileName + ": " + e.getMessage());
+        } catch (NumberFormatException e) {
+            throw new StatementException("readFile: invalid integer in file " + fileName);
         }
         return state;
     }
+
     @Override
-    public String toString() { return "readFile(" + exp + ", " + varName + ")"; }
+    public String toString() {
+        return "readFile(" + exp + ", " + varName + ")";
+    }
 }

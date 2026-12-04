@@ -31,7 +31,7 @@ class FileStatementsTest {
         Path testFile = tempDir.resolve("test.in");
         Files.writeString(testFile, "15\n50\n");
 
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), new NopStmt());
+        PrgState state = PrgState.of(new NopStmt());
         IExp fileExp = new ValueExp(new StringValue(testFile.toString()));
 
         // Open
@@ -60,7 +60,7 @@ class FileStatementsTest {
         Path testFile = tempDir.resolve("test.in");
         Files.writeString(testFile, "10\n");
 
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), new NopStmt());
+        PrgState state = PrgState.of(new NopStmt());
         IExp validFile = new ValueExp(new StringValue(testFile.toString()));
         IExp missingFile = new ValueExp(new StringValue(tempDir.resolve("inexistent.in").toString()));
 
@@ -80,3 +80,4 @@ class FileStatementsTest {
         assertThrows(StatementException.class, () -> new CloseRFileStmt(validFile).execute(state));
     }
 }
+
