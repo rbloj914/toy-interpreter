@@ -108,7 +108,13 @@ public class TextMenu {
                                         new AssignStmt("v", new ArithExp('-', new VarExp("v"), new ValueExp(new IntValue(1)))))),
                                 new PrintStmt(new VarExp("v")))));
 
-        IStmt[] examples = {ex1, ex2, ex3, ex4, ex5, ex6, ex7, ex8, ex9, ex10, ex11};
+        //int a;new(a,2);print(a)
+        IStmt ex12 = new CompStmt(new VarDeclStmt("a", new IntType()),
+                new CompStmt(new NewStmt("a", new ValueExp(new IntValue(2))),
+                        new PrintStmt(new VarExp("a"))));
+
+
+        IStmt[] examples = {ex1, ex2, ex3, ex4, ex5, ex6, ex7, ex8, ex9, ex10, ex11, ex12};
         Scanner scanner = new Scanner(System.in);
 
         while (true) {

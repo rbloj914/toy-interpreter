@@ -1,21 +1,24 @@
 package interpreter.model.stmt;
-import interpreter.exceptions.MyException;
+
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.adt.IDictionary;
 import interpreter.model.type.IType;
-import interpreter.model.value.IValue;
 
-public record VarDeclStmt(String name, IType type) implements IStmt {
+import java.util.Optional;
+
+public record VarDeclStmt(String name, IType typ) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
-        IDictionary<String, IValue> symTbl = state.getSymTable();
-        if (symTbl.isDefined(name)) {
-            throw new StatementException("Variabila " + name + " este deja declarată!");
+    public Optional<PrgState> execute(PrgState state) throws StatementException {
+        var symTable = state.getSymTable();
+        if (symTable.isDefined(name)) {
+            throw new StatementException("Variable " + name + " is already declared!");
         }
-        symTbl.put(name, type.defaultValue());
-        return state;
+        symTable.put(name, typ.defaultValue());
+        return Optional.empty();
     }
+
     @Override
-    public String toString() { return type.toString() + " " + name; }
+    public String toString() {
+        return "(" + typ + " " + name + ")";
+    }
 }
