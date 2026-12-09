@@ -32,7 +32,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
             throw new StatementException("wH: type mismatch!");
         }
 
-        heap.put(address, evalVal);
+        heap.update(address, evalVal);
         return Optional.empty();
     }
 

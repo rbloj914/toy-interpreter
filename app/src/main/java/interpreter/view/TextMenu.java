@@ -50,7 +50,7 @@ public class TextMenu {
                                                 new CompStmt(new AssignStmt("c", new RelationalExp("!=", new VarExp("a"), new VarExp("b"))),
                                                         new PrintStmt(new VarExp("c"))))))));
 
-        // Ex6 (A3 - Fisiere): string varf; varf="test.in"; openRFile(varf); int varc; readFile(varf,varc); print(varc); readFile(varf,varc); print(varc); closeRFile(varf)
+        // Ex6 (A3 - Fisiere)
         IStmt ex6 = new CompStmt(new VarDeclStmt("varf", new StringType()),
                 new CompStmt(new AssignStmt("varf", new ValueExp(new StringValue("test.in"))),
                         new CompStmt(new OpenRFileStmt(new VarExp("varf")),
@@ -61,7 +61,7 @@ public class TextMenu {
                                                                 new CompStmt(new PrintStmt(new VarExp("varc")),
                                                                         new CloseRFileStmt(new VarExp("varf"))))))))));
 
-        // Ex7 (A3 - Relational): int a; int b; a=5; b=7; if (a < b) then print(a) else print(b)
+        // Ex7 (A3 - Relational)
         IStmt ex7 = new CompStmt(new VarDeclStmt("a", new IntType()),
                 new CompStmt(new VarDeclStmt("b", new IntType()),
                         new CompStmt(new AssignStmt("a", new ValueExp(new IntValue(5))),
@@ -70,7 +70,7 @@ public class TextMenu {
                                                 new PrintStmt(new VarExp("a")),
                                                 new PrintStmt(new VarExp("b")))))));
 
-        // Ex8 (A4 - Heap allocation & rH): Ref int v; new(v,20); Ref Ref int a; new(a,v); print(v); print(a); print(rH(v)); print(rH(rH(a))+5)
+        // Ex8 (A4 - Heap allocation & rH)
         IStmt ex8 = new CompStmt(new VarDeclStmt("v", new RefType(new IntType())),
                 new CompStmt(new NewStmt("v", new ValueExp(new IntValue(20))),
                         new CompStmt(new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
@@ -82,7 +82,7 @@ public class TextMenu {
                                                                         new ReadHeapExp(new ReadHeapExp(new VarExp("a"))),
                                                                         new ValueExp(new IntValue(5)))))))))));
 
-        // Ex9 (A4 - Write Heap wH): Ref int v; new(v,20); print(rH(v)); wH(v,30); print(rH(v)+5)
+        // Ex9 (A4 - Write Heap wH)
         IStmt ex9 = new CompStmt(new VarDeclStmt("v", new RefType(new IntType())),
                 new CompStmt(new NewStmt("v", new ValueExp(new IntValue(20))),
                         new CompStmt(new PrintStmt(new ReadHeapExp(new VarExp("v"))),
@@ -91,7 +91,7 @@ public class TextMenu {
                                                 new ReadHeapExp(new VarExp("v")),
                                                 new ValueExp(new IntValue(5))))))));
 
-        // Ex10 (A4 - Garbage Collector): Ref int v; new(v,20); Ref Ref int a; new(a,v); new(v,30); print(rH(rH(a)))
+        // Ex10 (A4 - Garbage Collector)
         IStmt ex10 = new CompStmt(new VarDeclStmt("v", new RefType(new IntType())),
                 new CompStmt(new NewStmt("v", new ValueExp(new IntValue(20))),
                         new CompStmt(new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
@@ -99,7 +99,7 @@ public class TextMenu {
                                         new CompStmt(new NewStmt("v", new ValueExp(new IntValue(30))),
                                                 new PrintStmt(new ReadHeapExp(new ReadHeapExp(new VarExp("a")))))))));
 
-        // Ex11 (A4 - While): int v; v=4; (while (v>0) print(v); v=v-1); print(v)
+        // Ex11 (A4 - While)
         IStmt ex11 = new CompStmt(new VarDeclStmt("v", new IntType()),
                 new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(4))),
                         new CompStmt(new WhileStmt(
@@ -108,13 +108,25 @@ public class TextMenu {
                                         new AssignStmt("v", new ArithExp('-', new VarExp("v"), new ValueExp(new IntValue(1)))))),
                                 new PrintStmt(new VarExp("v")))));
 
-        //int a;new(a,2);print(a)
+        // Ex12 (A4 - Eroare new pe non-RefType)
         IStmt ex12 = new CompStmt(new VarDeclStmt("a", new IntType()),
                 new CompStmt(new NewStmt("a", new ValueExp(new IntValue(2))),
                         new PrintStmt(new VarExp("a"))));
 
+        // Ex13 (A5 - Fork concurent): int v; Ref int a; v=10; new(a,22); fork(wH(a,30); v=32; print(v); print(rH(a))); print(v); print(rH(a))
+        IStmt ex13 = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new CompStmt(new VarDeclStmt("a", new RefType(new IntType())),
+                        new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(10))),
+                                new CompStmt(new NewStmt("a", new ValueExp(new IntValue(22))),
+                                        new CompStmt(new ForkStmt(
+                                                new CompStmt(new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                                                        new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(32))),
+                                                                new CompStmt(new PrintStmt(new VarExp("v")),
+                                                                        new PrintStmt(new ReadHeapExp(new VarExp("a"))))))),
+                                                new CompStmt(new PrintStmt(new VarExp("v")),
+                                                        new PrintStmt(new ReadHeapExp(new VarExp("a")))))))));
 
-        IStmt[] examples = {ex1, ex2, ex3, ex4, ex5, ex6, ex7, ex8, ex9, ex10, ex11, ex12};
+        IStmt[] examples = {ex1, ex2, ex3, ex4, ex5, ex6, ex7, ex8, ex9, ex10, ex11, ex12, ex13};
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
@@ -151,7 +163,7 @@ public class TextMenu {
                     controller.allStep();
                     System.out.println("EXECUȚIE TERMINATĂ");
                     System.out.println("Output:\n" + state.getOut());
-                } catch (MyException e) {
+                } catch (MyException | InterruptedException e) {
                     System.out.println("EROARE LA EXECUȚIE: " + e.getMessage());
                 }
             } else {

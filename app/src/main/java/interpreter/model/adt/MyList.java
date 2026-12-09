@@ -1,21 +1,26 @@
 package interpreter.model.adt;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class MyList<T> implements IList<T> {
-    private final List<T> list;
+    private final List<T> list = new ArrayList<>();
 
-    public MyList() {
-        this.list = new ArrayList<>();
+    @Override
+    public synchronized void add(T elem) {
+        list.add(elem);
     }
 
     @Override
-    public void add(T v) {
-        list.add(v);
+    public synchronized List<T> getAll() {
+        return new ArrayList<>(list);
     }
 
     @Override
-    public String toString() {
-        return list.toString();
+    public synchronized String toString() {
+        return list.stream()
+                .map(Object::toString)
+                .collect(Collectors.joining("\n"));
     }
 }
