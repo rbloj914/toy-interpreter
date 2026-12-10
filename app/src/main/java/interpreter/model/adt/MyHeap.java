@@ -2,53 +2,64 @@ package interpreter.model.adt;
 
 import interpreter.exceptions.ADTException;
 import interpreter.model.value.IValue;
+
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 public class MyHeap implements IHeap {
-    private Map<Integer, IValue> heap = new HashMap<>();
-    private int nextFree = 1;
+    private Map<Integer, IValue> map;
+    private int nextFreeAddress;
 
-    @Override
-    public int allocate(IValue value) {
-        int address = nextFree++;
-        heap.put(address, value);
-        return address;
+    public MyHeap() {
+        this.map = new HashMap<>();
+        this.nextFreeAddress = 1;
     }
 
     @Override
-    public IValue get(int address) throws ADTException {
-        if (!heap.containsKey(address)) {
-            throw new ADTException("Address " + address + " is not defined in the heap");
+    public synchronized int allocate(IValue value) {
+        int addr = nextFreeAddress++;
+        map.put(addr, value);
+        return addr;
+    }
+
+    @Override
+    public synchronized IValue get(int address) throws ADTException {
+        if (!map.containsKey(address)) {
+            throw new ADTException("Address " + address + " is not in the heap!");
         }
-        return heap.get(address);
+        return map.get(address);
     }
 
     @Override
-    public void update(int address, IValue value) throws ADTException {
-        if (!heap.containsKey(address)) {
-            throw new ADTException("Address " + address + " is not defined in the heap");
+    public synchronized void update(int address, IValue value) throws ADTException {
+        if (!map.containsKey(address)) {
+            throw new ADTException("Address " + address + " is not in the heap!");
         }
-        heap.put(address, value);
+        map.put(address, value);
+    }
+
+
+    @Override
+    public synchronized boolean isDefined(int address) {
+        return map.containsKey(address);
     }
 
     @Override
-    public boolean isDefined(int address) {
-        return heap.containsKey(address);
+    public synchronized void setContent(Map<Integer, IValue> newContent) {
+        this.map = new HashMap<>(newContent);
     }
 
     @Override
-    public Map<Integer, IValue> getContent() {
-        return Map.copyOf(heap);
+    public synchronized Map<Integer, IValue> getContent() {
+        return Map.copyOf(map);
     }
 
     @Override
-    public void setContent(Map<Integer, IValue> content) {
-        heap = new HashMap<>(content);
-    }
-
-    @Override
-    public String toString() {
-        return heap.toString();
+    public synchronized String toString() {
+        return new TreeMap<>(map).entrySet().stream()
+                .map(e -> e.getKey() + " --> " + e.getValue())
+                .collect(Collectors.joining("\n"));
     }
 }

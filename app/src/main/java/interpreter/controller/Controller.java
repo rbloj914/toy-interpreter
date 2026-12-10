@@ -2,13 +2,20 @@ package interpreter.controller;
 
 import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
-import interpreter.model.adt.IStack;
-import interpreter.model.stmt.IStmt;
+import interpreter.model.adt.IHeap;
 import interpreter.repository.IRepository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.*;
+import java.util.stream.Collectors;
 
 public class Controller {
     private final IRepository repo;
     private boolean displayFlag = true;
+    private ExecutorService executor;
 
     public Controller(IRepository repo) {
         this.repo = repo;
@@ -18,34 +25,64 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public PrgState oneStep(PrgState state) throws MyException {
-        IStack<IStmt> stk = state.getExeStack();
-        if (stk.isEmpty()) {
-            throw new MyException("Stiva de execuție este goală!");
-        }
-        IStmt crtStmt = stk.pop();
-        return crtStmt.execute(state);
+    public List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
+        return inPrgList.stream()
+                .filter(PrgState::isNotCompleted)
+                .collect(Collectors.toList());
     }
 
-    public void allStep() throws MyException {
-        PrgState prg = repo.getCrtPrg();
-        repo.logPrgStateExec(prg);
-        if (displayFlag) {
-            System.out.println(prg);
+    private void collectGarbage(List<PrgState> prgList) {
+        if (prgList.isEmpty()) return;
+        Set<Integer> roots = GarbageCollector.getAddrFromSymTable(
+                prgList.stream()
+                        .flatMap(p -> p.getSymTable().toMap().values().stream())
+                        .toList()
+        );
+        IHeap heap = prgList.getFirst().getHeap();
+        heap.setContent(GarbageCollector.safeGarbageCollector(roots, heap.getContent()));
+    }
+
+    public void oneStepForAllPrg(List<PrgState> prgList) throws MyException, InterruptedException {
+        for (PrgState prg : prgList) {
+            repo.logPrgStateExec(prg);
+            if (displayFlag) System.out.println(prg);
         }
-        while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
-            repo.logPrgStateExec(prg);
-            if (displayFlag) {
-                System.out.println(prg);
+
+        List<Callable<Optional<PrgState>>> callList = prgList.stream()
+                .map(p -> (Callable<Optional<PrgState>>) p::oneStep)
+                .toList();
+
+        List<PrgState> newPrgList = new ArrayList<>();
+        for (Future<Optional<PrgState>> future : executor.invokeAll(callList)) {
+            try {
+                future.get().ifPresent(newPrgList::add);
+            } catch (ExecutionException e) {
+                if (e.getCause() instanceof MyException me) {
+                    throw me;
+                }
+                throw new MyException("Unexpected execution error: " + e.getCause());
             }
-            prg.getHeap().setContent(GarbageCollector.safeGarbageCollector(
-                    GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
-                    prg.getHeap().getContent()));
+        }
+
+        prgList.addAll(newPrgList);
+        for (PrgState prg : prgList) {
             repo.logPrgStateExec(prg);
-            if (displayFlag) {
-                System.out.println(prg);
+            if (displayFlag) System.out.println(prg);
+        }
+        repo.setPrgList(prgList);
+    }
+
+    public void allStep() throws MyException, InterruptedException {
+        executor = Executors.newFixedThreadPool(2);
+        try {
+            List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
+            while (!prgList.isEmpty()) {
+                collectGarbage(prgList);
+                oneStepForAllPrg(prgList);
+                prgList = removeCompletedPrg(repo.getPrgList());
             }
+        } finally {
+            executor.shutdownNow();
         }
     }
 }

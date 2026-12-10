@@ -6,58 +6,58 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class MyDictionary<K, V> implements IDictionary<K, V> {
-    private final Map<K, V> map;
+    private final Map<K, V> map = new HashMap<>();
 
-    public MyDictionary() {
-        this.map = new HashMap<>();
+    @Override
+    public synchronized void put(K key, V value) {
+        map.put(key, value);
     }
 
     @Override
-    public boolean isDefined(K key) {
-        return map.containsKey(key);
-    }
-
-    @Override
-    public V lookup(K key) throws ADTException {
+    public synchronized V lookup(K key) throws ADTException {
         if (!map.containsKey(key)) {
-            throw new ADTException("Key '" + key + "' is not defined in dictionary!");
+            throw new ADTException("Key " + key + " is not defined in dictionary!");
         }
         return map.get(key);
     }
 
     @Override
-    public void put(K key, V value) {
-        map.put(key, value);
+    public synchronized boolean isDefined(K key) {
+        return map.containsKey(key);
     }
 
     @Override
-    public void update(K key, V value) throws ADTException {
+    public synchronized void update(K key, V value) throws ADTException {
         if (!map.containsKey(key)) {
-            throw new ADTException("Cannot update: key '" + key + "' is not defined!");
+            throw new ADTException("Key " + key + " is not defined in dictionary!");
         }
         map.put(key, value);
     }
 
     @Override
-    public void remove(K key) throws ADTException {
+    public synchronized void remove(K key) throws ADTException {
         if (!map.containsKey(key)) {
-            throw new ADTException("Cannot remove: key '" + key + "' is not defined!");
+            throw new ADTException("Key " + key + " is not defined in dictionary!");
         }
         map.remove(key);
     }
 
     @Override
-    public Map<K, V> toMap() {
-        return Map.copyOf(map);
+    public synchronized Map<K, V> toMap() {
+        return new HashMap<>(map);
     }
 
     @Override
-    public String toString() {
-        if (map.isEmpty()) {
-            return "{}\n";
-        }
+    public synchronized IDictionary<K, V> copy() {
+        MyDictionary<K, V> cloned = new MyDictionary<>();
+        cloned.map.putAll(this.map);
+        return cloned;
+    }
+
+    @Override
+    public synchronized String toString() {
         return map.entrySet().stream()
-                .map(entry -> entry.getKey() + " --> " + entry.getValue())
-                .collect(Collectors.joining("\n")) + "\n";
+                .map(e -> e.getKey() + " --> " + e.getValue())
+                .collect(Collectors.joining("\n"));
     }
 }
